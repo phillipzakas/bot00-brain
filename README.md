@@ -6,6 +6,8 @@ Its name is written bot00 and said "bahtoo".
 
 The body is a small robot you can print at home: [bot00-slab](https://github.com/phillipzakas/bot00-slab).
 
+**Before you start:** read [Safety and responsible use](SAFETY.md).
+
 ## Run it
 
 You need Node 20.6 or newer and a key for an AI model ([OpenRouter](https://openrouter.ai/keys), or any server that speaks the same language). For hearing you also need a [Groq](https://console.groq.com/keys) key or your own whisper server; without one, you type.
@@ -63,4 +65,4 @@ How it stays safe:
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Use it for anything. Its one outside package, [ws](https://github.com/websockets/ws), is MIT too.
+MIT, see [LICENSE](LICENSE): free to use, change and share, as is and with no warranty. You are responsible for what you build and how you use it; please read [Safety and responsible use](SAFETY.md). Its one outside package, [ws](https://github.com/websockets/ws), is MIT too.
