@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>bot00</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{color-scheme:dark;--ink:#f3ede0;--soft:#a79f94;--line:#3a3735;--hot:#ff8a4a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:#000;color:var(--ink);font:17px/1.45 Jost,"Avenir Next",Avenir,Futura,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#face{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#wake{position:fixed;inset:auto 0 max(9vh,32px);display:grid;justify-items:center;gap:14px;padding:0 20px;text-align:center}
+button,select,input{font:inherit;color:inherit;border:1.5px solid var(--ink);background:none;border-radius:26px;min-height:46px;padding:0 20px}button{cursor:pointer}
+button[aria-pressed=true],.main{background:var(--ink);color:#111}:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+#wake .main{font-size:22px;min-height:60px;border-radius:30px;padding:0 30px}
+#talk{position:fixed;inset:auto 0 0;padding:0 max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-right));display:grid;gap:12px;max-width:860px;margin:auto;background:linear-gradient(#0000,#000 28%)}
+#said{margin:0;font-size:clamp(20px,3.2vw,28px);line-height:1.3;min-height:1.3em;text-wrap:pretty;max-height:32vh;overflow:auto}#heard,#state{margin:0;color:var(--soft);font-size:15px;min-height:1.45em}#state.bad{color:#ff9a7a}
+form{display:flex;gap:10px}form input{flex:1}.row{display:flex;flex-wrap:wrap;gap:10px}#halt{background:#c8102e;border-color:#c8102e;color:#fff;margin-left:auto}
+#eye{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;width:92px;border-radius:12px;border:1.5px solid var(--line)}
+dialog{background:#111;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(520px,94vw);max-height:88vh;overflow:auto}dialog::backdrop{background:#000a}
+dialog h2{font-weight:500;margin:0 0 14px;font-size:26px}dialog h3{font-weight:500;margin:22px 0 8px;font-size:18px}label{display:grid;gap:6px;margin-top:12px}select{background:#111;width:100%}
+#facts,#pics{list-style:none;margin:0;padding:0}#facts li,#pics li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}#facts button,#pics button{min-height:44px;padding:0 14px;font-size:15px;border-color:var(--line)}#pics img{width:56px;height:56px;object-fit:cover;border-radius:8px}#pics span{flex:1}.soft{color:var(--soft);font-size:15px;margin:0}
+@media(max-height:460px){#talk{gap:8px}#said{font-size:19px;max-height:26vh}}
+</style></head><body>
+<canvas id="face" role="img" aria-label="bot00's eyes. Tap to say hello."></canvas><video id="eye" muted playsinline hidden aria-label="What bot00 sees"></video>
+<div id="wake"><button class="main" id="go">Wakey Wakey, bot00!</button></div>
+<main id="talk" hidden>
+<p id="heard"></p><p id="said" aria-live="polite"></p><p id="state" role="status"></p>
+<form id="write"><input id="words" autocomplete="off" placeholder="Talk or type to me" aria-label="Type to bot00"><button>Send</button></form>
+<div class="row"><button id="mic" aria-pressed="false">Listen</button><button id="cam" aria-pressed="false">Camera</button><button id="more">Settings</button><button id="halt" hidden>Stop moving</button></div>
+</main>
+<dialog id="set" aria-labelledby="st"><h2 id="st">Settings</h2>
+<label>AI model<select id="model"></select></label>
+<label>Sound<select id="sound"><option value="voice">Voice</option><option value="whisper">Whisper</option><option value="fx">Robot sounds only</option><option value="silent">Silent</option></select></label>
+<label>Voice<select id="who"><option value="girl">Little girl robot</option><option value="boy">Little boy robot</option></select></label>
+<h3>Body</h3><p class="soft" id="bodyline"></p><label id="pick" hidden>Which body<select id="which"></select></label>
+<div class="row" id="try" hidden style="margin-top:10px"><button data-do="look_up">Look up</button><button data-do="look_down">Look down</button><button data-do="lie_flat">Lie flat</button><button data-do="forward">Forward</button><button data-do="back">Back</button></div>
+<h3>What it remembers</h3><p class="soft">Kept in this browser. What it needs to answer you goes to the AI model.</p><ul id="facts"></ul><ul id="pics"></ul>
+<div class="row" style="margin-top:20px"><button id="forget">Forget everything</button><button class="main" id="done">Done</button></div></dialog>
+<script src="eyes.js"></script><script src="droid.js"></script><script type="module" src="brain.js"></script></body></html>
