@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { cleanOrder } from '../server/bodies.mjs';
-import { readAnswer } from '../server/mind.mjs';
+import { readAnswer, spoken } from '../server/mind.mjs';
 import { Listener } from '../app/ears.js';
 import { pretendModel, seen } from './pretend_model.mjs';
 
@@ -21,6 +21,8 @@ assert.equal(readAnswer('just words').say, 'just words'); assert.equal(readAnswe
 assert.ok(readAnswer(JSON.stringify({ moves: Array(20).fill({ do: 'forward', seconds: 3 }) }), { body: true }).moves.reduce((s, m) => s + m.seconds, 0) <= 8);
 assert.deepEqual(readAnswer('{"forget":["a","b"],"recall":["p","q"]}', { facts: ['a'], pictures: ['q'] }).forget, ['a']); ok('answers are cleaned: moves, moods, games and memories stay within limits');
 assert.deepEqual(cleanOrder({ do: 'go', f: 5, r: 'x', w: -9 }), { do: 'go', f: 1, r: 0, w: -1 }); assert.equal(cleanOrder({ do: 'reverse', k: 'fl' }), null); ok('only drive, flip, stop and state reach a body');
+
+assert.equal(spoken("Hi, I'm bot00! Bot00's here, bot zero zero, BOT-00, soy bot cero cero."), "Hi, I'm bahtoo! bahtoo's here, bahtoo, bahtoo, soy bahtoo."); assert.equal(spoken('a robot, 100 bots, bot001'), 'a robot, 100 bots, bot001'); ok('its name is said "bahtoo"');
 
 // ---- ears
 const tone = (level) => Float32Array.from({ length: 1024 }, (_, i) => level * Math.SQRT2 * Math.sin(i * 0.3)), ear = (seq, talking) => { const l = new Listener(48000), out = []; for (const [level, ms] of seq) for (let t = 0; t < ms; t += 1024 / 48) { const w = l.feed(tone(level), talking); if (w) { out.push(w); if (w === 'end') out.push(l.take().size); } } return out; };
@@ -44,7 +46,7 @@ try {
   let r = await (await think({ model: 'nope', talk: [{ who: 'person', text: 'go forward' }], body: true })).json(); assert.deepEqual(r.moves.map((m) => m.do), ['forward', 'look_up']); assert.equal(seen.at(-1).model, 'one');
   r = await (await think({ talk: [{ who: 'person', text: 'what do you see' }], camera: true, images: [{ data: 'data:image/jpeg;base64,AAAA' }, { data: 'https://example.com/x.jpg' }] })).json(); assert.equal(r.say, 'I see it!'); assert.equal(seen.at(-1).pics, 1);
   assert.equal((await think({ talk: [] })).status, 400); assert.equal((await think({ talk: [{ who: 'person', text: 'broken' }] })).status, 502); ok('thinking: moves, pictures, model choice and errors');
-  r = await get('/api/say', { method: 'POST', headers, body: '{"text":"hello"}' }); assert.equal(r.headers.get('content-type'), 'audio/wav'); assert.ok((await r.arrayBuffer()).byteLength > 20000);
+  r = await get('/api/say', { method: 'POST', headers, body: '{"text":"I am bot00"}' }); assert.equal(seen.at(-1).spoke, 'I am bahtoo'); assert.equal(r.headers.get('content-type'), 'audio/wav'); assert.ok((await r.arrayBuffer()).byteLength > 20000);
   assert.equal((await (await get('/api/hear', { method: 'POST', headers, body: Buffer.alloc(4000) })).json()).text, 'Hello there.'); ok('speaking and hearing');
   const sock = (p, o) => new Promise((y) => { const w = new WebSocket(U.replace('http', 'ws') + p, o); w.on('open', () => y(w)); w.on('error', () => y(null)); });
   assert.equal(await sock('/body', { headers: { 'x-body-key': 'wrong' } }), null); assert.equal(await sock('/steer', {}), null); ok('a body needs its key, a phone needs to be signed in');

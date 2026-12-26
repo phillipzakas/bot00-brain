@@ -8,7 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeBodies } from './bodies.mjs';
-import { instructions, readAnswer } from './mind.mjs';
+import { instructions, readAnswer, spoken } from './mind.mjs';
 import { makeVoice } from './voice.mjs';
 
 const env = process.env, HERE = path.dirname(fileURLToPath(import.meta.url)), APP = path.resolve(HERE, '..', 'app');
@@ -81,7 +81,7 @@ async function hear(req, res) {
 
 // ---- speaking
 async function say(req, res) {
-  const out = await speak(await readJson(req, 8192));
+  const q = await readJson(req, 8192), out = await speak({ ...q, text: spoken(q.text) });
   if (out.status !== 200) { console.log(`[say] ${out.status} ${out.error}`); return json(res, out.status, { error: 'My voice is not working right now.' }); }
   res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': out.wav.length, 'Cache-Control': 'no-store' }); res.end(out.wav);
 }

@@ -2,6 +2,8 @@
 
 **Give AI a face, a voice and a memory.** This is the brain of bot00: a web app that runs on any phone, tablet or computer with a browser. It listens, talks back, shows how it feels with its eyes, remembers what you tell and show it, plays hide 'n seek, and drives bot00's body.
 
+Its name is written bot00 and said "bahtoo".
+
 The body is a small robot you can print at home: [bot00-slab](https://github.com/phillipzakas/bot00-slab).
 
 ## Run it

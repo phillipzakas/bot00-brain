@@ -6,7 +6,7 @@ export function pretendModel(port) {
   return http.createServer((req, res) => {
     const parts = []; req.on('data', (c) => parts.push(c)); req.on('end', () => {
       const body = Buffer.concat(parts);
-      if (req.url.endsWith('/audio/speech')) { res.writeHead(200, { 'Content-Type': 'audio/wav' }); return res.end(wav()); }
+      if (req.url.endsWith('/audio/speech')) { seen.push({ spoke: JSON.parse(body).input }); res.writeHead(200, { 'Content-Type': 'audio/wav' }); return res.end(wav()); }
       if (req.url.endsWith('/transcribe')) { seen.push({ heard: body.length }); return res.end(JSON.stringify({ text: ' Hello there. ' })); }
       const q = JSON.parse(body), sys = q.messages[0].content, last = q.messages[q.messages.length - 1].content, text = Array.isArray(last) ? last[0].text : last, pics = Array.isArray(last) ? last.filter((p) => p.type === 'image_url').length : 0;
       seen.push({ model: q.model, sys, text, pics });
