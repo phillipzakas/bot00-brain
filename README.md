@@ -31,7 +31,7 @@ Open the address on the phone, type your access key once, and tap **Wakey Wakey,
 
 ## Connect the body
 
-In bot00-slab, copy `firmware/brain_settings.example.py` to `brain_settings.py`, fill in your Wi-Fi (2.4 GHz: the chip cannot see 5 GHz), the brain's address and `BODY_KEY`, and run `install-demo.sh` again. On the server, open port 8444 for the robot. The robot dials in by itself, and **Settings** in the app shows it. In development: this link is tested on a computer with the robot's real wheel program, and its first run on the robot is coming up.
+In bot00-slab, copy `firmware/brain_settings.example.py` to `brain_settings.py`, fill in your Wi-Fi (2.4 GHz: the chip cannot see 5 GHz), the brain's address and `BODY_KEY`, and run `install-demo.sh` again. On the server, open port 8444 for the robot. The robot dials in by itself, and **Settings** in the app shows it. It drives the wheels and lifts bot00's face this way, over home Wi-Fi or a phone's hotspot.
 
 The robot's chip has too little memory for https, so it has a line of its own (`server/bodylink.mjs`). Both ends prove that they know `BODY_KEY` without sending it, and every message is hidden and signed. Changed, repeated or forged messages end the connection. Make the key long and random: `openssl rand -hex 24`.
 
