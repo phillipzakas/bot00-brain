@@ -18,7 +18,7 @@ wheels, servos = {}, {}
 async def main():
     m = Motion(cfg, wheels.__setitem__, servos.__setitem__)
     web = Web(m, time.monotonic, lambda d: None)
-    link = asyncio.create_task(run(web, types.SimpleNamespace(BRAIN_HOST="127.0.0.1", BRAIN_PORT=int(sys.argv[2]), BRAIN_TLS=False, BODY_KEY=sys.argv[3])))
+    link = asyncio.create_task(run(web, types.SimpleNamespace(BRAIN_HOST="127.0.0.1", BRAIN_PORT=int(sys.argv[2]), BODY_KEY=sys.argv[3])))
     seen, last = None, time.monotonic()
     while not link.done():
         t = time.monotonic()

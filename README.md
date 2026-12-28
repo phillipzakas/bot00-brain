@@ -31,12 +31,14 @@ Open the address on the phone, type your access key once, and tap **Wakey Wakey,
 
 ## Connect the body
 
-In bot00-slab, copy `firmware/brain_settings.example.py` to `brain_settings.py`, fill in your Wi-Fi, the brain's address and `BODY_KEY`, and run `install-demo.sh` again. The robot dials in by itself, and **Settings** in the app shows it. In development: this link is tested on a computer with the robot's real wheel program, and its first run on the robot is coming up.
+In bot00-slab, copy `firmware/brain_settings.example.py` to `brain_settings.py`, fill in your Wi-Fi (2.4 GHz: the chip cannot see 5 GHz), the brain's address and `BODY_KEY`, and run `install-demo.sh` again. On the server, open port 8444 for the robot. The robot dials in by itself, and **Settings** in the app shows it. In development: this link is tested on a computer with the robot's real wheel program, and its first run on the robot is coming up.
+
+The robot's chip has too little memory for https, so it has a line of its own (`server/bodylink.mjs`). Both ends prove that they know `BODY_KEY` without sending it, and every message is hidden and signed. Changed, repeated or forged messages end the connection. Make the key long and random: `openssl rand -hex 24`.
 
 How it stays safe:
 
 - The AI model never drives directly. It asks for short moves, and the server keeps them slow (70% at most) and short (3 seconds each, 8 in all).
-- The app repeats every order while the robot moves. If the phone, the network or the page stops, the wheels stop within half a second.
+- The app repeats every order while the robot moves. If the phone, the network or the page stops, the wheels stop within half a second. Orders that arrive late are ignored.
 - Say "stop", type it, or press **Stop moving**. That works without asking the AI model.
 - The robot cannot feel edges or walls. Keep it on the floor and away from stairs.
 
@@ -60,6 +62,7 @@ How it stays safe:
 | `server/server.mjs` | Keys, sign-in, thinking, hearing, speaking |
 | `server/mind.mjs` | What the AI model is told, and the checks on its answers |
 | `server/bodies.mjs` | Joins phones to robots |
+| `server/bodylink.mjs` | The robot's own signed line to the brain |
 | `server/voice.mjs`, `server/voice-fx.mjs` | bot00's voice |
 | `test/` | `node test/test-brain.mjs ../bot00-slab/firmware` checks everything with a pretend AI and a pretend body |
 

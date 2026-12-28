@@ -8,6 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeBodies } from './bodies.mjs';
+import { listenForBodies } from './bodylink.mjs';
 import { instructions, readAnswer, spoken } from './mind.mjs';
 import { makeVoice } from './voice.mjs';
 
@@ -19,6 +20,7 @@ const MODELS = (env.MODELS || 'google/gemma-4-31b-it,google/gemini-3.8-flash').s
 const HEAR_URL = (env.HEAR_URL || (env.GROQ_API_KEY ? 'https://api.groq.com/openai/v1/audio/transcriptions' : '')).trim();
 const HEAR_MODEL = env.HEAR_MODEL || 'whisper-large-v3-turbo';
 if (!OPEN && (!ACCESS_KEY || !BODY_KEY)) { console.error('Set ACCESS_KEY and BODY_KEY in .env (see .env.example), or OPEN=1 to test on this computer only.'); process.exit(1); }
+if (BODY_KEY && BODY_KEY.length < 20) { console.error('BODY_KEY is too short: a listener could guess it. Make one with: openssl rand -hex 24'); process.exit(1); }
 if (OPEN && !['127.0.0.1', 'localhost', '::1'].includes(HOST)) { console.error('OPEN=1 only works with HOST=127.0.0.1: without a key, anyone could spend your model credits.'); process.exit(1); }
 
 const speak = makeVoice({ baseUrl: LLM, apiKey: LLM_KEY, model: env.VOICE_MODEL || 'google/gemini-3.8-flash-lite-tts', girl: env.VOICE_GIRL || 'Laomedeia', boy: env.VOICE_BOY || 'Puck', origin: env.PUBLIC_ORIGIN });
@@ -30,7 +32,7 @@ const cookie = (req) => (new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]*)`).exec(req.hea
 const known = (req) => OPEN || same(cookie(req), PASS);
 /* A browser names the page a request comes from. Another site's page may not use this server through a signed-in phone. */
 const ownPage = (req) => { const o = req.headers.origin; if (!o) return true; try { return new URL(o).host === req.headers.host; } catch { return false; } };
-const bodies = makeBodies({ mayBody: (req) => (OPEN && !BODY_KEY) || (!!BODY_KEY && same(req.headers['x-body-key'] || '', BODY_KEY)), mayPhone: (req) => known(req) && ownPage(req) });
+const bodies = makeBodies({ mayPhone: (req) => known(req) && ownPage(req) });
 
 // ---- small helpers
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
@@ -121,4 +123,5 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.on('upgrade', (req, socket, head) => { socket.on('error', () => {}); try { bodies.upgrade(req, socket, head); } catch { socket.destroy(); } });
+if (BODY_KEY) listenForBodies({ key: BODY_KEY, port: +(env.BODY_PORT || 8444), host: env.BODY_HOST || (OPEN ? '127.0.0.1' : '0.0.0.0'), onBody: bodies.body });
 server.listen(PORT, HOST, () => console.log(`bot00's brain is at http://${HOST}:${PORT}`));
