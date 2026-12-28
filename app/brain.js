@@ -103,7 +103,7 @@ async function listen(on) {
 // ---- body
 const body = new Body(() => {
   $('halt').hidden = !body.moving; $('try').hidden = !body.ready; $('pick').hidden = body.names.length < 2;
-  $('bodyline').textContent = body.ready ? `Connected to ${body.name}.${body.state && !body.state.whole ? ' Its back board is not answering, so the wheels are off.' : ''}` : 'No body connected.';
+  $('bodyline').textContent = body.ready ? `Connected to ${body.name}.${body.state && !body.state.whole ? ' Its second board is not answering yet, so the wheels stay off.' : ''}` : 'No body connected.';
   $('which').replaceChildren(...body.names.map((n) => new Option(n, n, false, n === body.name)));
 });
 
