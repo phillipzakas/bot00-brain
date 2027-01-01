@@ -59,7 +59,7 @@ async function askModel(model, messages) {
 async function think(req, res) {
   const q = await readJson(req, 6e6);
   const model = MODELS.includes(q.model) ? q.model : MODELS[0], pics = (Array.isArray(q.images) ? q.images : []).filter((p) => p && PICTURE.test(p.data || '')).slice(0, 4);
-  const about = { facts: texts(q.facts, 80, 200), pictures: texts(q.pictures, 60, 60), camera: q.camera === true, body: q.body === true, now: typeof q.now === 'string' ? q.now.slice(0, 60) : '', seeing: pics.some((p) => !p.name) };
+  const about = { facts: texts(q.facts, 80, 200), pictures: texts(q.pictures, 60, 60), camera: q.camera === true, body: Array.isArray(q.body) ? texts(q.body, 8, 20) : q.body === true, now: typeof q.now === 'string' ? q.now.slice(0, 60) : '', seeing: pics.some((p) => !p.name) };
   const talk = (Array.isArray(q.talk) ? q.talk : []).slice(-16).map((t) => ({ role: t.who === 'bot00' ? 'assistant' : 'user', content: String(t.text || '').slice(0, 2000) })).filter((t) => t.content);
   if (!talk.length || talk[talk.length - 1].role !== 'user') return json(res, 400, { error: 'There is nothing to answer.' });
   if (pics.length) {

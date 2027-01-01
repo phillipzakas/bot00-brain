@@ -38,6 +38,7 @@ The robot's chip has too little memory for https, so it has a line of its own (`
 How it stays safe:
 
 - The AI model never drives directly. It asks for short moves, and the server keeps them slow (70% at most) and short (3 seconds each, 8 in all).
+- The robot says what it can do. One with ordinary tyres and no flip is never asked to slide or to lift its face.
 - The app repeats every order while the robot moves. If the phone, the network or the page stops, the wheels stop within half a second. Orders that arrive late are ignored.
 - Say "stop", type it, or press **Stop moving**. That works without asking the AI model.
 - The robot cannot feel edges or walls. Keep it on the floor and away from stairs.

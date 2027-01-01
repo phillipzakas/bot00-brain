@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { cleanOrder } from '../server/bodies.mjs';
-import { readAnswer, spoken } from '../server/mind.mjs';
+import { instructions, readAnswer, spoken } from '../server/mind.mjs';
 import { Listener } from '../app/ears.js';
 import { pretendModel, seen } from './pretend_model.mjs';
 
@@ -20,6 +20,9 @@ assert.deepEqual(a.moves, [{ do: 'forward', seconds: 3, speed: 0.7 }, { do: 'bac
 assert.equal(readAnswer('{"moves":[{"do":"forward"}]}', { body: false }).moves.length, 0);
 assert.equal(readAnswer('just words').say, 'just words'); assert.equal(readAnswer('{broken').say, '');
 assert.ok(readAnswer(JSON.stringify({ moves: Array(20).fill({ do: 'forward', seconds: 3 }) }), { body: true }).moves.reduce((s, m) => s + m.seconds, 0) <= 8);
+const all = JSON.stringify({ moves: ['forward', 'slide_left', 'turn_right', 'look_up', 'lie_flat'].map((m) => ({ do: m })) }), can = (body) => readAnswer(all, { body }).moves.map((m) => m.do);
+assert.deepEqual(can([]), ['forward', 'turn_right']); assert.deepEqual(can(['slide']), ['forward', 'slide_left', 'turn_right']); assert.equal(can(true).length, 5); assert.equal(can(false).length, 0);
+assert.match(instructions({ body: [] }), /not sideways/); assert.ok(!/slide_|look_up|neck/.test(instructions({ body: [] }))); assert.match(instructions({ body: true }), /slide_left.*look_up/); ok('a body without sideways wheels or a flip is never asked for them');
 assert.deepEqual(readAnswer('{"forget":["a","b"],"recall":["p","q"]}', { facts: ['a'], pictures: ['q'] }).forget, ['a']); ok('answers are cleaned: moves, moods, games and memories stay within limits');
 assert.deepEqual(cleanOrder({ do: 'go', f: 5, r: 'x', w: -9 }), { do: 'go', f: 1, r: 0, w: -1 }); assert.equal(cleanOrder({ do: 'reverse', k: 'fl' }), null); ok('only drive, flip, stop and state reach a body');
 
@@ -44,7 +47,7 @@ try {
   const headers = { cookie: c.split(';')[0], 'Content-Type': 'application/json' }, think = async (o) => (await get('/api/think', { method: 'POST', headers, body: JSON.stringify(o) }));
   assert.equal((await get('/', { headers })).status, 200); assert.equal((await get('/../server/.env', { headers })).status, 404); assert.equal((await get('/%2e%2e/server/server.mjs', { headers })).status, 404);
   assert.equal((await get('/api/think', { method: 'POST', headers: { ...headers, origin: 'https://elsewhere.example' }, body: '{}' })).status, 403); ok('nobody gets in without the key, and other websites cannot use a signed-in phone');
-  let r = await (await think({ model: 'nope', talk: [{ who: 'person', text: 'go forward' }], body: true })).json(); assert.deepEqual(r.moves.map((m) => m.do), ['forward', 'look_up']); assert.equal(seen.at(-1).model, 'one');
+  let r = await (await think({ model: 'nope', talk: [{ who: 'person', text: 'go forward' }], body: true })).json(); assert.deepEqual(r.moves.map((m) => m.do), ['forward', 'look_up']); assert.equal(seen.at(-1).model, 'one'); r = await (await think({ talk: [{ who: 'person', text: 'go forward' }], body: [] })).json(); assert.deepEqual(r.moves.map((m) => m.do), ['forward']);
   r = await (await think({ talk: [{ who: 'person', text: 'what do you see' }], camera: true, images: [{ data: 'data:image/jpeg;base64,AAAA' }, { data: 'https://example.com/x.jpg' }] })).json(); assert.equal(r.say, 'I see it!'); assert.equal(seen.at(-1).pics, 1);
   assert.equal((await think({ talk: [] })).status, 400); assert.equal((await think({ talk: [{ who: 'person', text: 'broken' }] })).status, 502); ok('thinking: moves, pictures, model choice and errors');
   r = await get('/api/say', { method: 'POST', headers, body: '{"text":"I am bot00"}' }); assert.equal(seen.at(-1).spoke, 'I am bahtoo'); assert.equal(r.headers.get('content-type'), 'audio/wav'); assert.ok((await r.arrayBuffer()).byteLength > 20000);

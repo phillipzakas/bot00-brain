@@ -62,7 +62,7 @@ async function answer(text) {
   const turn = ++me.turn; hush(); me.thinking = true; state('');
   me.talk.push({ who: 'person', text }); me.talk = me.talk.slice(-16);
   try {
-    const ask = async (images) => (await post('/api/think', { model: set.model, talk: me.talk, facts: memory.facts, pictures: memory.names, camera: !!me.camera, body: body.ready, now: new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'long' }), images })).json();
+    const ask = async (images) => (await post('/api/think', { model: set.model, talk: me.talk, facts: memory.facts, pictures: memory.names, camera: !!me.camera, body: body.ready && (body.state?.can || true), now: new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'long' }), images })).json();
     let a = await ask([]), shot = '';
     if (turn !== me.turn) return;
     if (a.look || a.recall.length) {
