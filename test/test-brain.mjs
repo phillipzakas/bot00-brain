@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { cleanOrder } from '../server/bodies.mjs';
 import { instructions, readAnswer, spoken } from '../server/mind.mjs';
 import { Listener } from '../app/ears.js';
+import { radarWords } from '../app/ping.js';
 import { pretendModel, seen } from './pretend_model.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), WebSocket = createRequire(path.join(HERE, '../server/server.mjs'))('ws');
@@ -25,6 +26,10 @@ assert.deepEqual(can([]), ['forward', 'turn_right']); assert.deepEqual(can(['sli
 assert.match(instructions({ body: [] }), /not sideways/); assert.ok(!/slide_|look_up|neck/.test(instructions({ body: [] }))); assert.match(instructions({ body: true }), /slide_left.*look_up/); ok('a body without sideways wheels or a flip is never asked for them');
 assert.deepEqual(readAnswer('{"forget":["a","b"],"recall":["p","q"]}', { facts: ['a'], pictures: ['q'] }).forget, ['a']); ok('answers are cleaned: moves, moods, games and memories stay within limits');
 assert.deepEqual(cleanOrder({ do: 'go', f: 5, r: 'x', w: -9 }), { do: 'go', f: 1, r: 0, w: -1 }); assert.equal(cleanOrder({ do: 'reverse', k: 'fl' }), null); ok('only drive, flip, stop and state reach a body');
+
+const scan = (say, body) => readAnswer(`{"scan":"${say}"}`, { body }).scan; assert.equal(scan('on', ['scan']), 'on'); assert.equal(scan('maybe', ['scan']), ''); assert.equal(scan('on', []), ''); assert.equal(scan('on', true), '');
+assert.ok(!/radar/.test(instructions({ body: [] }))); assert.match(instructions({ body: ['scan'], radar: { on: true, near: { m: 1.8, deg: 19 } } }), /someone 1.8 metres away, to your right/); assert.deepEqual(cleanOrder({ do: 'scan', on: 'yes' }), { do: 'scan', on: false });
+assert.equal(radarWords({ on: false }), ''); assert.equal(radarWords({ on: true, near: { m: 0.94, deg: -40 } }), 'Someone is 0.9 m away, to my left.'); ok('the radar scans only when asked, and only on a body that has one');
 
 assert.equal(spoken("Hi, I'm bot00! Bot00's here, bot zero zero, BOT-00, soy bot cero cero."), "Hi, I'm bahtoo! bahtoo's here, bahtoo, bahtoo, soy bahtoo."); assert.equal(spoken('a robot, 100 bots, bot001'), 'a robot, 100 bots, bot001'); ok('its name is said "bahtoo"');
 
@@ -77,6 +82,7 @@ try {
     w.send('{"use":"bot00"}'); for (let i = 0; i < 6; i++) { w.send('{"do":"go","f":0.5}'); await rest(120); }
     assert.ok(Object.values(at().wheels).every((v) => v > 0.2), JSON.stringify(at())); await rest(1000); assert.ok(Object.values(at().wheels).every((v) => v === 0)); ok('the wheels turn, and stop by themselves when the orders stop');
     w.send('{"do":"flip","a":76}'); await rest(4000); assert.equal(at().angle, 76); assert.equal(state.angle, 76); ok('the face goes up and the phone hears about it');
+    assert.deepEqual(state.scan, { on: false, why: '', near: null }); w.send('{"do":"scan","on":true}'); await rest(1800); assert.deepEqual(state.scan.near, { m: 1.8, deg: 19 }); w.send('{"do":"scan","on":false}'); await rest(700); assert.equal(state.scan.on, false); ok('a scan goes on and off by order, and the phone hears how far the person is');
     for (let i = 0; i < 4; i++) { w.send('{"do":"go","w":0.6}'); await rest(100); } assert.ok(at().wheels.fl > 0 && at().wheels.fr < 0); w.terminate(); await rest(250); assert.ok(Object.values(at().wheels).every((v) => v === 0)); ok('a phone that goes away stops the wheels at once');
     // ---- a bad network
     const v = await sock('/steer', { headers }), go = async (n, ms = 100) => { for (let i = 0; i < n; i++) { v.send('{"do":"go","f":0.5}'); await rest(ms); } }, turning = () => Object.values(at().wheels).some((x) => x !== 0);

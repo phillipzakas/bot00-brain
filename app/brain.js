@@ -2,13 +2,14 @@
 import { Body } from './body.js';
 import { openEars } from './ears.js';
 import { memory } from './memory.js';
+import { pings, radarWords } from './ping.js';
 
 const $ = (id) => document.getElementById(id), Eyes = window.GBEyes, Droid = window.GBDroid;
 const saved = (k, d) => { try { return localStorage.getItem('bot00-' + k) || d; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('bot00-' + k, v); } catch { /* private window */ } };
 const set = { model: saved('model', ''), sound: saved('sound', 'voice'), who: saved('who', 'girl') };
 const me = { awake: false, mood: 'curious', thinking: false, listening: false, speaking: false, turn: 0, talk: [], camera: null, ears: null, look: { x: 0, y: 0, w: 0 }, wrote: false };
 const HIDE = 'Okay, let\'s play hide and seek! Hide me, and five seconds after you put me down, I\'ll wait to be found.', FOUND = 'Congrats, you found me!', OVER = 'Okay, game over!';
-let ctx = null, hears = false;
+let ctx = null, hears = false, ringing = () => false;
 const hiding = () => !!Droid.hideSeek.state(), loud = () => set.sound === 'voice' || set.sound === 'whisper';
 const state = (t = '', bad = false) => { $('state').textContent = t; $('state').classList.toggle('bad', bad); };
 
@@ -53,16 +54,17 @@ async function camera(on) {
 }
 
 // ---- thinking
-const STOP = /^\W*(stop|halt|freeze|stop it|stop moving|stop now)\W*$/i, QUIT = /\b(stop|game over|i give up|we give up|quit|no more)\b/i;
+const STOP = /^\W*(stop|halt|freeze|stop it|stop moving|stop now)\W*$/i, SCAN = /^\W*(?:(start|stop|end|turn on|turn off)\s+)?(?:the\s+)?(?:scan(?:ning)?|radar)(?:\s+(?:for people|the room|on|off))?\W*$/i, QUIT = /\b(stop|game over|i give up|we give up|quit|no more)\b/i;
 async function answer(text) {
   text = text.trim(); if (!text) return;
   $('heard').textContent = 'You: ' + text; Droid.poke();
   if (STOP.test(text) && !hiding()) { me.turn++; me.thinking = false; body.stop(); hush(); $('said').textContent = 'Stopped.'; return; }
+  if (SCAN.test(text) && !hiding() && body.state?.scan) { const on = !/\b(stop|end|off)\b/i.test(text); me.turn++; me.thinking = false; hush(); body.send({ do: 'scan', on }); $('said').textContent = on ? 'Scanning.' : 'Scan off.'; return; }
   if (hiding()) { if (text.split(/\s+/).length <= 8 && QUIT.test(text)) Droid.hideSeek.stop(); return; }
   const turn = ++me.turn; hush(); me.thinking = true; state('');
   me.talk.push({ who: 'person', text }); me.talk = me.talk.slice(-16);
   try {
-    const ask = async (images) => (await post('/api/think', { model: set.model, talk: me.talk, facts: memory.facts, pictures: memory.names, camera: !!me.camera, body: body.ready && (body.state?.can || true), now: new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'long' }), images })).json();
+    const ask = async (images) => (await post('/api/think', { model: set.model, talk: me.talk, facts: memory.facts, pictures: memory.names, camera: !!me.camera, body: body.ready && (body.state?.can || true), radar: body.state?.scan || null, now: new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'long' }), images })).json();
     let a = await ask([]), shot = '';
     if (turn !== me.turn) return;
     if (a.look || a.recall.length) {
@@ -77,6 +79,7 @@ async function answer(text) {
     if (a.savePicture && shot && !await memory.savePicture(a.savePicture, shot)) state('I could not save that picture.', true);
     if (a.say) me.talk.push({ who: 'bot00', text: a.say });
     if (a.game === 'hide') return hide();
+    if (a.scan) body.send({ do: 'scan', on: a.scan === 'on' });
     if (a.moves.length) body.play(a.moves);
     await speak(a.say || 'Hm.', a.mood);
   } catch (e) { if (turn === me.turn) { me.thinking = false; me.mood = 'sad'; state(words(e), true); Eyes.fx('uhoh'); } }
@@ -91,7 +94,7 @@ async function listen(on) {
   if (me.ears) { me.ears(); me.ears = null; me.listening = false; }
   if (on) try {
     me.ears = await openEars(ctx, {
-      talking: () => me.speaking, deaf: () => hiding() && Droid.busy(),
+      talking: () => me.speaking || ringing(), deaf: () => hiding() && Droid.busy(),
       start() { me.listening = true; if (me.speaking) { me.turn++; hush(); } Droid.poke(); },         // talked over: stop and listen
       drop() { me.listening = false; },
       async heard(wav) { me.listening = false; try { const { text } = await (await post('/api/hear', wav, 'audio/wav')).json(); if (text) answer(text); } catch (e) { state(words(e), true); } },
@@ -104,6 +107,9 @@ async function listen(on) {
 const body = new Body(() => {
   $('halt').hidden = !body.moving; $('try').hidden = !body.ready; $('pick').hidden = body.names.length < 2;
   $('bodyline').textContent = body.ready ? `Connected to ${body.name}.${body.state && !body.state.whole ? ' Its second board is not answering yet, so the wheels stay off.' : ''}` : 'No body connected.';
+  const can = body.state?.can, scan = body.ready && body.state?.scan;
+  document.querySelectorAll('#try [data-need]').forEach((b) => { b.hidden = !!can && !can.includes(b.dataset.need); });
+  $('scan').hidden = !scan; $('scan').setAttribute('aria-pressed', String(!!scan?.on)); $('radar').textContent = scan ? radarWords(scan) : '';
   $('which').replaceChildren(...body.names.map((n) => new Option(n, n, false, n === body.name)));
 });
 
@@ -126,7 +132,7 @@ cv.addEventListener('pointerdown', () => { if (!me.awake || hiding()) return; ct
 // ---- waking up
 $('go').onclick = async () => {
   $('wake').hidden = true; $('talk').hidden = false; me.awake = true; me.mood = 'happy'; Eyes.fx('wake');
-  ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+  ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); ringing = pings(ctx, () => body.state?.scan, () => set.sound !== 'silent' && !me.speaking && !hiding());
   player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; player.play().catch(() => {});   // an iPhone lets a player speak later only if a tap started it once
   try { await window.DeviceMotionEvent?.requestPermission?.(); } catch { /* hide 'n seek can still end with a tap */ }
   Droid.init({ ctx: () => ctx, mode: () => (loud() ? 'voice' : set.sound), whisper: () => set.sound === 'whisper', speaking: () => me.speaking, active: () => me.listening || me.thinking || me.speaking, awake: () => me.awake,
@@ -143,6 +149,7 @@ addEventListener('pagehide', () => { if (body.moving) body.stop(); });
 // ---- buttons and settings
 $('write').onsubmit = (e) => { e.preventDefault(); const t = $('words').value; $('words').value = ''; answer(t); };
 $('mic').onclick = () => listen(!me.ears); $('cam').onclick = () => camera(!me.camera); $('halt').onclick = () => { body.stop(); };
+$('scan').onclick = () => body.send({ do: 'scan', on: !body.state?.scan?.on });
 $('try').onclick = (e) => { const d = e.target.dataset.do; if (d) body.play([{ do: d, seconds: 0.8, speed: 0.4 }]); };
 $('which').onchange = (e) => { body.stop(); body.use(e.target.value); };
 for (const k of ['sound', 'who']) { $(k).value = set[k]; $(k).onchange = (e) => { set[k] = e.target.value; save(k, set[k]); hush(); }; }

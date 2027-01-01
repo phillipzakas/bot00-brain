@@ -23,16 +23,16 @@ dialog h2{font-weight:500;margin:0 0 14px;font-size:26px}dialog h3{font-weight:5
 <canvas id="face" role="img" aria-label="bot00's eyes. Tap to say hello."></canvas><video id="eye" muted playsinline hidden aria-label="What bot00 sees"></video>
 <div id="wake"><button class="main" id="go">Wakey Wakey, bot00!</button></div>
 <main id="talk" hidden>
-<p id="heard"></p><p id="said" aria-live="polite"></p><p id="state" role="status"></p>
+<p id="heard"></p><p id="said" aria-live="polite"></p><p id="state" role="status"></p><p id="radar" class="soft"></p>
 <form id="write"><input id="words" autocomplete="off" placeholder="Talk or type to me" aria-label="Type to bot00"><button>Send</button></form>
-<div class="row"><button id="mic" aria-pressed="false">Listen</button><button id="cam" aria-pressed="false">Camera</button><button id="more">Settings</button><button id="halt" hidden>Stop moving</button></div>
+<div class="row"><button id="mic" aria-pressed="false">Listen</button><button id="cam" aria-pressed="false">Camera</button><button id="scan" aria-pressed="false" hidden>Scan</button><button id="more">Settings</button><button id="halt" hidden>Stop moving</button></div>
 </main>
 <dialog id="set" aria-labelledby="st"><h2 id="st">Settings</h2>
 <label>AI model<select id="model"></select></label>
 <label>Sound<select id="sound"><option value="voice">Voice</option><option value="whisper">Whisper</option><option value="fx">Robot sounds only</option><option value="silent">Silent</option></select></label>
 <label>Voice<select id="who"><option value="girl">Little girl robot</option><option value="boy">Little boy robot</option></select></label>
 <h3>Body</h3><p class="soft" id="bodyline"></p><label id="pick" hidden>Which body<select id="which"></select></label>
-<div class="row" id="try" hidden style="margin-top:10px"><button data-do="look_up">Look up</button><button data-do="look_down">Look down</button><button data-do="lie_flat">Lie flat</button><button data-do="forward">Forward</button><button data-do="back">Back</button></div>
+<div class="row" id="try" hidden style="margin-top:10px"><button data-do="look_up" data-need="flip">Look up</button><button data-do="look_down" data-need="flip">Look down</button><button data-do="lie_flat" data-need="flip">Lie flat</button><button data-do="forward">Forward</button><button data-do="back">Back</button></div>
 <h3>What it remembers</h3><p class="soft">Kept in this browser. What it needs to answer you goes to the AI model.</p><ul id="facts"></ul><ul id="pics"></ul>
 <div class="row" style="margin-top:20px"><button id="forget">Forget everything</button><button class="main" id="done">Done</button></div></dialog>
 <script src="eyes.js"></script><script src="droid.js"></script><script type="module" src="brain.js"></script></body></html>

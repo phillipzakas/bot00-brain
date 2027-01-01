@@ -16,6 +16,7 @@ export function pretendModel(port) {
       if (/my name is/.test(text)) a = { say: 'Nice to meet you!', mood: 'happy', remember: [text.replace(/.*my name is (\w+).*/, "The person's name is $1.")] };
       if (/what do you see/.test(text)) a = pics ? { say: 'I see it!', mood: 'happy', save_picture: /remember/.test(text) ? 'my test' : '' } : { say: '', look: true };
       if (/show my test/.test(text)) a = pics ? { say: `I remember ${pics} picture.`, mood: 'happy' } : { say: '', recall: ['my test', 'not mine'] };
+      if (/anyone here/.test(text)) a = { say: 'Let me check.', scan: 'on' };
       if (/hide/.test(text)) a = { say: 'ok', game: 'hide' };
       if (/broken/.test(text)) { res.writeHead(500); return res.end('no'); }
       res.end(JSON.stringify({ choices: [{ message: { content: '```json\n' + JSON.stringify(a) + '\n```' } }] }));

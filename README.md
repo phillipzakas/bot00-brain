@@ -59,6 +59,7 @@ How it stays safe:
 | `app/ears.js` | Notices when someone speaks and cuts out the sentence |
 | `app/memory.js` | Facts and pictures it remembers |
 | `app/body.js` | Steers the robot |
+| `app/ping.js` | The pings of the robot's person radar. Say "scan" or "stop scanning" |
 | `app/eyes.js`, `app/droid.js` | The eyes, and the chirps and whistles |
 | `server/server.mjs` | Keys, sign-in, thinking, hearing, speaking |
 | `server/mind.mjs` | What the AI model is told, and the checks on its answers |

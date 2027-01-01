@@ -7,6 +7,7 @@ export function cleanOrder(m) {
   if (!m || typeof m !== 'object') return null;
   if (m.do === 'go') return { do: 'go', f: num(m.f, -1, 1), r: num(m.r, -1, 1), w: num(m.w, -1, 1) };
   if (m.do === 'flip') return { do: 'flip', a: num(m.a, 0, 120) };
+  if (m.do === 'scan') return { do: 'scan', on: m.on === true };
   if (m.do === 'stop' || m.do === 'state') return { do: m.do };
   return null;
 }
